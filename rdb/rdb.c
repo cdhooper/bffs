@@ -11,7 +11,7 @@
  *
  */
 
-const char *version = "\0$VER: rdb 1.3 (21-Nov-2026) \xA9  Chris Hooper";
+static const char rdb_version[] = "\0$VER: rdb 1.3 (21-Nov-2026) \xA9  Chris Hooper";
 
 #include <stdio.h>
 #include <stdarg.h>
@@ -784,7 +784,7 @@ print_usage(void)
         "    -seglist          Show seglist addresses for filesystems\n"
 /*      "    -v                Verbose mode\n" */
         "    -help             Give more help\n"
-        "    Other keywords:", version + 7, progname);
+        "    Other keywords:", rdb_version + 7, progname);
     cpos = 8;
     for (index = 0; index < NUM_ACCEPT; index++) {
         int len = strlen(accept[index].name) + 1;
@@ -3742,7 +3742,8 @@ find_version(UBYTE *buf, ULONG len, ULONG *version)
     char *end;
 
     for (pos = 0; pos + 6 < len; pos++) {
-        if (memcmp(buf + pos, "$VER: ", 6) != 0)
+        /* A separate marker could hide rdb's own tag from AmigaDOS Version. */
+        if (memcmp(buf + pos, rdb_version + 1, 6) != 0)
             continue;
         pos += 6;
         while ((pos < len) && (buf[pos] > ' '))     /* name */
